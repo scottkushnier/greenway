@@ -97,6 +97,70 @@ const someNames = [
   "Philip",
 ];
 
+someLastNames = [
+  "Smith",
+  "Johnson",
+  "Williams",
+  "Brown",
+  "Jones",
+  "Garcia",
+  "Miller",
+  "Davis",
+  "Rodriguez",
+  "Martinez",
+  "Hernandez",
+  "Lopez",
+  "Gonzalez",
+  "Wilson",
+  "Anderson",
+  "Thomas",
+  "Taylor",
+  "Moore",
+  "Jackson",
+  "Martin",
+  "Lee",
+  "Thompson",
+  "White",
+  "Harris",
+  "Clark",
+  "Lewis",
+  "Robinson",
+  "Walker",
+  "Hall",
+  "Allen",
+  "Young",
+  "King",
+  "Wright",
+  "Scott",
+  "Green",
+  "Baker",
+  "Adams",
+  "Nelson",
+  "Hill",
+  "Campbell",
+  "Mitchell",
+  "Roberts",
+  "Carter",
+  "Phillips",
+  "Evans",
+  "Turner",
+  "Parker",
+  "Collins",
+  "Edwards",
+  "Stewart",
+  "Morris",
+  "Murphy",
+  "Cook",
+  "Rogers",
+  "Morgan",
+  "Peterson",
+  "Cooper",
+  "Reed",
+  "Hogan",
+  "Bell",
+  "Brooks",
+];
+
 function pickName() {
   const len = someNames.length;
   const pick = someNames[Math.floor(Math.random() * len)].toUpperCase();
@@ -104,8 +168,15 @@ function pickName() {
   return pick;
 }
 
+function pickLastName() {
+  const len = someLastNames.length;
+  const pick = someLastNames[Math.floor(Math.random() * len)].toUpperCase();
+  console.log("last name: ", pick);
+  return pick;
+}
+
 function pickColor() {
   return `RGB(${Math.floor(Math.random() * 255)}, ${Math.floor(
-    Math.random() * 255
+    Math.random() * 255,
   )}, ${Math.floor(Math.random() * 255)})`;
 }

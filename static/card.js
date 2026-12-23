@@ -316,7 +316,7 @@ function setUpFocusEventsForInputFields() {
         if (selectedCard && selectedCard.pmID && !cardInputsShown) {
           showTempMessage(
             "Sorry - can't edit customer name - already attached to card.",
-            (dur = 4000)
+            (dur = 4000),
           );
           return;
         }
@@ -474,7 +474,7 @@ document.querySelector(".last4").addEventListener("click", clickOnLast4);
 document.querySelector("#static-exp").addEventListener("click", function (e) {
   showTempMessage(
     "Sorry - can't edit expiration, already attached to card.",
-    (dur = 5000)
+    (dur = 5000),
   );
   e.handled = true;
 });
@@ -499,7 +499,7 @@ class Card {
       this.last4 = unsavedPM.paymentMethod.card.last4;
       this.exp = makeExp(
         unsavedPM.paymentMethod.card.exp_month,
-        unsavedPM.paymentMethod.card.exp_year
+        unsavedPM.paymentMethod.card.exp_year,
       );
       unsavedPM = undefined;
     }
@@ -939,7 +939,7 @@ function showNodes() {
       " name: ",
       node.card.bankName,
       "midY: ",
-      node.midY
+      node.midY,
     );
   }
 }
@@ -1294,7 +1294,7 @@ function clickNewCard() {
   }
   clearCard();
   c = new Card();
-  c.name = pickName() + " SMITH";
+  c.name = pickName() + " " + pickLastName();
   c.cardColor = pickColor();
   saveCard(c, true); // isNew
   selectCard(c);
@@ -1525,7 +1525,7 @@ function saveCardName(name) {
   if (selectedCard) {
     selectedCard.name = newName;
     selectedCard.addressName = document.querySelector(
-      ".address-name-input"
+      ".address-name-input",
     ).value;
     selectedCardDiv.querySelector(".small-card-name").innerText = newName;
   }
@@ -1583,11 +1583,11 @@ document.querySelector("#amount").addEventListener("keydown", function (e) {
 let stripe;
 if (justTesting) {
   stripe = Stripe(
-    "pk_test_51OtXzDBKOM7KLRhMXwT5XSCqJINN8uorbh2JoLWcNP3IJpJnfVWjkD5kBqzQyoJgXpJsfdr8Sh0RnreDORfqauVE00TxpI2nFw"
+    "pk_test_51OtXzDBKOM7KLRhMXwT5XSCqJINN8uorbh2JoLWcNP3IJpJnfVWjkD5kBqzQyoJgXpJsfdr8Sh0RnreDORfqauVE00TxpI2nFw",
   );
 } else {
   stripe = Stripe(
-    "pk_live_51OtXzDBKOM7KLRhMaRHRNKwHdNVhZPxYt0PkUsGFxX6RLinIRZgsfflHUhuIoigwqFqRFYc8vCqMzGIC4zWJsBZB00HtDFLvla"
+    "pk_live_51OtXzDBKOM7KLRhMaRHRNKwHdNVhZPxYt0PkUsGFxX6RLinIRZgsfflHUhuIoigwqFqRFYc8vCqMzGIC4zWJsBZB00HtDFLvla",
   );
 }
 
@@ -1703,7 +1703,7 @@ function tryAcquirePM() {
         selectedCard.last4 = pm.paymentMethod.card.last4;
         selectedCard.exp = makeExp(
           pm.paymentMethod.card.exp_month,
-          pm.paymentMethod.card.exp_year
+          pm.paymentMethod.card.exp_year,
         );
         selectedCardDiv.querySelector(".small-card-last4").innerHTML =
           "&#x2022; &#x2022; &#x2022; " + selectedCard.last4;
@@ -1816,7 +1816,7 @@ async function postNewStripeCustomer(name) {
     const res = await axios.post(
       "customers",
       { name: name },
-      { headers: { "Content-Type": "application/json" } }
+      { headers: { "Content-Type": "application/json" } },
     );
     return res;
   } catch (error) {
@@ -1922,7 +1922,7 @@ async function postNewCharge(amount, name, pm) {
     const res = await axios.post(
       "charge",
       { amount: amount, customerID: name, pm: pm },
-      { headers: { "Content-Type": "application/json" } }
+      { headers: { "Content-Type": "application/json" } },
     );
     chargeResult = res;
     return res;
@@ -1938,7 +1938,7 @@ async function postRefund(amount, payment) {
     const res = await axios.post(
       "refund",
       { amount: amount, id: payment.id },
-      { headers: { "Content-Type": "application/json" } }
+      { headers: { "Content-Type": "application/json" } },
     );
     chargeResult = res;
     return res;
@@ -2258,7 +2258,7 @@ async function newSignUp(username, password) {
       { username: username, password: password },
       {
         headers: { "Content-Type": "application/json" },
-      }
+      },
     );
     // console.log("newsignup res:", res);
     return res;
@@ -2276,7 +2276,7 @@ async function loginToServer(username, password) {
       { username: username, password: password },
       {
         headers: { "Content-Type": "application/json" },
-      }
+      },
     );
     return res;
   } catch (error) {
@@ -2292,7 +2292,7 @@ async function logoutFromServer(userid) {
       { userid: userid },
       {
         headers: { "Content-Type": "application/json" },
-      }
+      },
     );
     return res;
   } catch (error) {
@@ -2355,24 +2355,27 @@ function clearDOMOnLogout() {
 async function signupButton(e) {
   e.preventDefault();
   if (g_userid == -1) {
-    document.querySelector("#username").setAttribute("readonly", true);
     const username = document.querySelector("#username").value;
-    if (username == "") {
-      document.querySelector("#username").removeAttribute("readonly");
-      return;
-    }
     const password = document.querySelector("#password").value;
-    // console.log("username: ", username);
-    if (password == "") {
-      showTempLoginMessage("Sorry, you must supply a password.");
-      document.querySelector("#username").removeAttribute("readonly");
+    if (username == "" && password == "") {
+      showTempLoginMessage("Please enter a username and password.");
+      return;
+    } else if (username == "") {
+      showTempLoginMessage("Please enter a username.");
       return;
     }
+    // console.log("username: ", username);
+    // if (password == "") {
+    //   showTempLoginMessage("Please set a password for future logins.");
+    //   return;
+    // }
     let res = await newSignUp(username, password);
     // console.log("res from login to server: ", res);
     if (res.data == "user already exists") {
       showTempLoginMessage("Sorry, that username is already in use.");
-      document.querySelector("#username").removeAttribute("readonly");
+      return;
+    } else if (res.data == "enter password") {
+      showTempLoginMessage("Please set a password for future logins.");
       return;
     }
     showTempLoginMessage("");
@@ -2386,24 +2389,28 @@ async function signupButton(e) {
 async function loginButton(e) {
   e.preventDefault();
   if (g_userid == -1) {
-    document.querySelector("#username").setAttribute("readonly", true);
     const username = document.querySelector("#username").value;
-    if (username == "") {
-      document.querySelector("#username").removeAttribute("readonly");
+    const password = document.querySelector("#password").value;
+    if (username == "" && password == "") {
+      showTempLoginMessage("Please enter a username and password.");
+      return;
+    } else if (username == "") {
+      showTempLoginMessage("Please enter a username.");
+      return;
+    } else if (password == "") {
+      showTempLoginMessage("Please enter a password.");
       return;
     }
-    const password = document.querySelector("#password").value;
+
     // console.log("username: ", username);
     let res = await loginToServer(username, password);
     if (res.data == "no such user") {
       // console.log("NO SUCH USER");
       showTempLoginMessage("Sorry, no such user.");
-      document.querySelector("#username").removeAttribute("readonly");
       return;
     }
     if (res.data == "wrong password") {
       showTempLoginMessage("Sorry, wrong password.");
-      document.querySelector("#username").removeAttribute("readonly");
       return;
     }
     showTempLoginMessage("");
@@ -2438,14 +2445,12 @@ function showPwButton(e) {
   // console.log("show/hide");
   if (pwShow) {
     document.getElementById("password").type = "password";
-    document.querySelector(
-      "#eye"
-    ).innerHTML = `<img src="static/images/closed-eye.svg">`;
+    document.querySelector("#eye").innerHTML =
+      `<img src="static/images/closed-eye.svg">`;
   } else {
     document.getElementById("password").type = "text";
-    document.querySelector(
-      "#eye"
-    ).innerHTML = `<img src="static/images/open-eye.svg">`;
+    document.querySelector("#eye").innerHTML =
+      `<img src="static/images/open-eye.svg">`;
   }
   pwShow = !pwShow;
 }
@@ -2511,9 +2516,8 @@ document.addEventListener("mousemove", function (e) {
     }px)`;
 
     if (movingSelectedCard) {
-      document.querySelector(
-        "#selected-card-indicator"
-      ).style.transform = `translate(0px, ${e.pageY - mouseDownY + offset}px)`;
+      document.querySelector("#selected-card-indicator").style.transform =
+        `translate(0px, ${e.pageY - mouseDownY + offset}px)`;
     }
 
     if (e.pageY - mouseDownY > 5 || mouseDownY - e.pageY > 5) {
@@ -2598,7 +2602,7 @@ function handleMouseRest(restObj) {
       "<Shift-UpArrow> or \n<Shift-DownArrow> \nto change card order",
       mouseRestX,
       mouseRestY,
-      (width = "120px")
+      (width = "120px"),
     );
   } else {
     restHandled = false; // if fall through, guess wasn't handled
@@ -2641,7 +2645,7 @@ async function seePaymentsForSelectedCard() {
       payments = newPayments.concat(payments);
     }
     const filPayments = payments.filter(
-      (payment) => payment.payment_method === pmID
+      (payment) => payment.payment_method === pmID,
     );
     return filPayments;
   } catch (error) {
@@ -2671,7 +2675,7 @@ function formatDateForReceipt(secs) {
     am = false;
   }
   const str = `${padZeros(month)}/${padZeros(date)}/${year} ${padZeros(
-    hour
+    hour,
   )}:${padZeros(min)} ${am ? "AM" : "PM"}`;
   return str;
 }
@@ -2729,8 +2733,8 @@ function makePaymentDiv(payment) {
   div.innerHTML = `
     ${formatDateForReceipt(payment.created)}<br/>
           CARD #: ${abbrevForBrand(selectedCard.brand)} ${
-    selectedCard.last4
-  }<br/>
+            selectedCard.last4
+          }<br/>
           TOTAL: $${(payment.amount / 100).toFixed(2)}<br/>`;
   div.payment = payment;
   div.classList.add("receipt");

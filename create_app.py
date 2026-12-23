@@ -8,20 +8,18 @@ from os import getenv
 import os
 import sys
 
-print ('TESTING: ', getenv('TESTING'));
+print('TESTING: ', getenv('TESTING'))
 
 if (getenv('TESTING') == 'True'):
-   just_testing = True
+    just_testing = True
 elif (getenv('TESTING') == 'False'):
-   just_testing = False
-else: 
-   print("*** Need to set TESTING env variable. ***")
-   sys.exit(1)
+    just_testing = False
+else:
+    print("*** Need to set TESTING env variable. ***")
+    sys.exit(1)
 
 
-
-
-print ('Here in create app.')
+print('Here in create app.')
 
 if (just_testing):
     stripe.api_key = getenv('STRIPE_API_KEY')
@@ -230,11 +228,13 @@ def make_routes_for_login_logout(app):
         # print('req json: ', request.json)
         username = request.json['username']
         password = request.json['password']
-        # print('username: ', username, ' trying to sign up')
-        # check if already such a username
         user = User.query.filter(User.username == username).all()
         if len(user) > 0:
             return "user already exists"
+        if len(password) == 0:
+            return "enter password"
+        # print('username: ', username, ' trying to sign up')
+        # check if already such a username
         hashed_pwd = bcrypt.generate_password_hash(password).decode('UTF-8')
         user = User(
             username=username,
