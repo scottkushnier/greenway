@@ -4,9 +4,12 @@ import stripe
 from flask import Flask, render_template, request, jsonify, session
 from flask_bcrypt import Bcrypt
 from models import db, connect_db, WalletCard, User
+from dotenv import load_dotenv
 from os import getenv
 import os
 import sys
+
+load_dotenv()
 
 print('TESTING: ', getenv('TESTING'))
 

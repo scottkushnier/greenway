@@ -352,7 +352,10 @@ input {
   margin: 10px;
   opacity: 1;
   transform: translate(0px, 0px);
-  transition: box-shadow 0.2s ease, transform 0.6s ease, opacity 0.5s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.6s ease,
+    opacity 0.5s ease;
   /* transition: z-index 0.9s ease; */
   /* box-shadow: 0 0 50px 30px #fffa; */
   /* z-index: 20; */
@@ -673,10 +676,10 @@ table {
   position: fixed;
   top: 0px;
   left: 0px;
-  height: 1000px;
-  width: 1000px;
+  height: 1500px;
+  width: 1500px;
   background-color: #0000;
-  transition: background-color 1s ease;
+  transition: background-color 2s ease;
   z-index: 9;
   pointer-events: none;
 }
@@ -692,7 +695,9 @@ table {
   font-weight: 600; /* Bolder text for importance */
   cursor: pointer;
   text-transform: uppercase;
-  transition: background-color 0.3s ease, transform 0.2s ease,
+  transition:
+    background-color 0.3s ease,
+    transform 0.2s ease,
     box-shadow 0.3s ease;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
 }
