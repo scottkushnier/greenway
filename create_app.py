@@ -4,35 +4,32 @@ import stripe
 from flask import Flask, render_template, request, jsonify, session
 from flask_bcrypt import Bcrypt
 from models import db, connect_db, WalletCard, User
-from dotenv import load_dotenv
+
 from os import getenv
 import os
 import sys
 
-load_dotenv()
-
-print('TESTING: ', getenv('TESTING'))
-
-if (getenv('TESTING') == 'True'):
-    just_testing = True
-elif (getenv('TESTING') == 'False'):
-    just_testing = False
-else:
-    print("*** Need to set TESTING env variable. ***")
-    sys.exit(1)
-
-
-print('Here in create app.')
-
-if (just_testing):
-    stripe.api_key = getenv('STRIPE_API_KEY')
-else:
-    stripe.api_key = os.environ.get('STRIPE_API_LIVE_KEY')
-
 bcrypt = Bcrypt()
 
 
+def setup_testing():
+    print('TESTING: ', getenv('TESTING'))
+    if (getenv('TESTING') == 'True'):
+        just_testing = True
+    elif (getenv('TESTING') == 'False'):
+        just_testing = False
+    else:
+        print("*** Need to set TESTING env variable. ***")
+        sys.exit(1)
+    if (just_testing):
+        stripe.api_key = getenv('STRIPE_API_KEY')
+    else:
+        stripe.api_key = os.environ.get('STRIPE_API_LIVE_KEY')
+
+
 def create_app():
+    print('Here in create app.')
+    setup_testing()
     app = Flask(__name__)
 
  #   app.config['SQLALCHEMY_DATABASE_URI'] = getenv('SQL_DB')
@@ -238,11 +235,7 @@ def make_routes_for_login_logout(app):
             return "enter password"
         # print('username: ', username, ' trying to sign up')
         # check if already such a username
-        hashed_pwd = bcrypt.generate_password_hash(password).decode('UTF-8')
-        user = User(
-            username=username,
-            password=hashed_pwd,
-        )
+        user = User.register_user(username, password)
         db.session.add(user)
         db.session.commit()
         session[CURR_USER_KEY] = user.id

@@ -87,49 +87,73 @@ let saveLogoColor = logoColor;
 let changeColor = false; // are we changing colors & table is up?
 let changeColorObject; // changing card or logo color?
 
+// const paletteTable = [
+//   [5, 0, 0],
+//   [0, 0, 0.02],
+//   [0, 0.1, 0],
+//   [-5, 0, 0],
+//   [0, 0, -0.02],
+//   [0, -0.1, 0],
+//   [10, 0, 0],
+//   [20, 0, 0],
+//   [0, 0, 0.04],
+//   [0, 0, 0.07],
+//   [0, 0.2, 0],
+//   [0, 0.3, 0],
+//   [-10, 0, 0],
+//   [-20, 0, 0],
+//   [0, 0, -0.04],
+//   [0, 0, -0.07],
+//   [0, -0.2, 0],
+//   [0, -0.3, 0],
+//   /* fixed, below here */
+//   [0, 0, 0.4],
+//   [0, 1, 0.85],
+//   [0, 1, 0.5],
+//   [0, 1, 0.25],
+//   [30, 1, 0.85],
+//   [30, 1, 0.5],
+//   [30, 1, 0.25],
+//   [60, 1, 0.5],
+//   [60, 1, 0.85],
+//   [120, 1, 0.25],
+//   [120, 1, 0.5],
+//   [120, 1, 0.85],
+//   [240, 1, 0.25],
+//   [240, 1, 0.5],
+//   [215, 1, 0.85],
+//   [270, 1, 0.5],
+//   [270, 1, 0.85],
+//   [0, 0, 0.7],
+// ];
+
 const paletteTable = [
-  [5, 0, 0],
-  [0, 0, 0.02],
-  [0, 0.1, 0],
-  [-5, 0, 0],
-  [0, 0, -0.02],
-  [0, -0.1, 0],
-  [10, 0, 0],
-  [20, 0, 0],
-  [0, 0, 0.04],
+  [0, -0.25, 0],
+  [15, 0, 0],
   [0, 0, 0.07],
-  [0, 0.2, 0],
-  [0, 0.3, 0],
-  [-10, 0, 0],
-  [-20, 0, 0],
-  [0, 0, -0.04],
+  [0, 0.25, 0],
+  [-15, 0, 0],
   [0, 0, -0.07],
-  [0, -0.2, 0],
-  [0, -0.3, 0],
+
   /* fixed, below here */
-  [0, 0, 0.4],
-  [0, 1, 0.85],
-  [0, 1, 0.5],
-  [0, 1, 0.25],
-  [30, 1, 0.85],
-  [30, 1, 0.5],
-  [30, 1, 0.25],
-  [60, 1, 0.5],
-  [60, 1, 0.85],
-  [120, 1, 0.25],
-  [120, 1, 0.5],
-  [120, 1, 0.85],
-  [240, 1, 0.25],
-  [240, 1, 0.5],
-  [215, 1, 0.85],
-  [270, 1, 0.5],
-  [270, 1, 0.85],
+  [0, 1, 0.15],
+  [0, 1, 0.7],
+  [30, 1, 0.7],
+  [60, 1, 0.7],
+  [120, 1, 0.7],
+  [200, 1, 0.7],
   [0, 0, 0.7],
+  [0, 0, 0.15],
+  [220, 1, 0.15],
+  [120, 1, 0.15],
+  [60, 1, 0.15],
+  [30, 1, 0.15],
 ];
 
-function handleColorForPaletteSpot(div, i, [hue, sat, lum]) {
-  // div.style.backgroundColor = "#888";
-  if (i <= 18) {
+// change palette colors depending on current color of object being changed
+// middle is current color, 6 around are dependent, others are fixed colors
+function modPaletteSpotColor(div, i, [hue, sat, lum]) {
+  if (i <= 6) {
     const newHue = hue + paletteTable[i - 1][0];
     const newSat = sat + paletteTable[i - 1][1];
     const newLum = lum + paletteTable[i - 1][2];
@@ -146,25 +170,26 @@ function handleColorForPaletteSpot(div, i, [hue, sat, lum]) {
   }
 }
 
-function setUpPaletteColors(palette, leaveCenter) {
-  // leaveCenter, on clicking, leave center to go back, if needed later
-  // console.log(palette);
-  let color;
-  // console.log("object: ", changeColorObject);
-  if (changeColorObject == "card") {
-    color = cardColor;
-  } else {
-    color = logoColor;
-  }
-  if (!leaveCenter) {
+//  let color;
+//   // console.log("object: ", changeColorObject);
+//   if (changeColorObject == "card") {
+//     color = cardColor;
+//   } else {
+//     color = logoColor;
+//   }
+
+// colors on palette are chosen with respect to current color of object being changed (baseColor)
+// sometimes want to leave center center on palette alone, like when hovering on color spots to preview
+function setUpPaletteColors(baseColor, centerColor) {
+  const palette = document.querySelector(".color-palette");
+  if (centerColor) {
     const centerDiv = palette.querySelector("div");
-    centerDiv.style.backgroundColor = color;
+    centerDiv.style.backgroundColor = centerColor;
   }
-  base = computeHSLFromRGBString(color);
-  // console.log(base);
+  base = computeHSLFromRGBString(baseColor);
   const allDivs = palette.querySelectorAll("div");
-  for (let i = 1; i < 37; i++) {
-    handleColorForPaletteSpot(allDivs[i], i, base);
+  for (let i = 1; i < 19; i++) {
+    modPaletteSpotColor(allDivs[i], i, base);
   }
 }
 
@@ -175,9 +200,11 @@ function changeCardColor(color) {
   if (bright > 0.55) {
     textColor = "black";
     focusColor = "rgb(0, 0, 0, 0.2)";
+    placeholderColor = "rgb(120, 120, 120)";
   } else {
     textColor = "white";
     focusColor = "rgb(255, 255, 255, 0.3)";
+    placeholderColor = "rgb(160, 160, 160)";
   }
   // change text colors on input fields
   const inputs = document.querySelectorAll(".card, .card-input");
@@ -192,8 +219,12 @@ function changeCardColor(color) {
       style: {
         base: {
           color: textColor,
+          // color: "green",
           ":focus": {
             backgroundColor: focusColor,
+          },
+          "::placeholder": {
+            color: placeholderColor,
           },
         },
       },
@@ -210,9 +241,12 @@ function changeLogoColor(color) {
 function makeColorPalette() {
   colorPalette = document.querySelector(".color-palette");
   colorPalette.innerHTML += `<div class="color-palette-spot" style="top: 195px; left: 344px; background-color: ${cardColor}"></div>`;
-  for (let dist = 1; dist <= 3; dist++) {
+  for (let dist = 1; dist <= 2; dist++) {
     let step = (3.14159 * 2) / dist / 6;
     let offset = 0;
+    if (dist == 1) {
+      offset = -step / 2;
+    }
     if (dist == 2) {
       offset = -step / 2;
     } else if (dist == 3) {
@@ -254,7 +288,7 @@ function makeColorPalette() {
     if (selectedCard) {
       updateCard(selectedCard);
     }
-    setUpPaletteColors(document.querySelector(".color-palette"), true); // leave center color alone
+    setUpPaletteColors(color, null); // leave center color alone, so can go back to original if desired
   }
 
   function leavePalette() {
@@ -1414,14 +1448,21 @@ document.querySelector("#delete").addEventListener("click", function (e) {
 });
 
 function clickOnCard() {
+  // show or hide palette to change card color
   // console.log("click on card");
   const palette = document.querySelector(".color-palette");
-  changeColorObject = "card";
-  if (palette.classList.contains("hidden")) {
-    setUpPaletteColors(palette, false); // change center color
+  if (changeColorObject == "logo") {
+    // switch from logo colors to card colors
+    changeColorObject = "card";
+    setUpPaletteColors(cardColor, cardColor); // change center color
+  } else if (palette.classList.contains("hidden")) {
+    // click to show card color palette
+    changeColorObject = "card";
+    setUpPaletteColors(cardColor, cardColor); // change center color
     palette.classList.remove("hidden");
     switchBrandLogo(null);
   } else {
+    // click on card again to hide palette
     palette.classList.add("hidden");
     changeColorObject = null;
     switchBrandLogo(selectedCard.brand);
@@ -1429,14 +1470,22 @@ function clickOnCard() {
 }
 
 function clickOnLogo() {
+  // show or hide palette to change logo color
   const palette = document.querySelector(".color-palette");
-  changeColorObject = "logo";
-  if (palette.classList.contains("hidden")) {
-    setUpPaletteColors(palette, false); // change center color
+  if (changeColorObject == "card") {
+    // switch from card colors to logo colors
+    changeColorObject = "logo";
+    setUpPaletteColors(logoColor, logoColor); // change center color
+  } else if (palette.classList.contains("hidden")) {
+    // click to show logo color palette
+    changeColorObject = "logo";
+    setUpPaletteColors(logoColor, logoColor); // change center color
     palette.classList.remove("hidden");
     switchBrandLogo(null);
   } else {
+    // click on shown logo color palette to hide again
     palette.classList.add("hidden");
+    changeColorObject = null;
     switchBrandLogo(selectedCard.brand);
   }
 }
@@ -2406,11 +2455,11 @@ async function loginButton(e) {
     let res = await loginToServer(username, password);
     if (res.data == "no such user") {
       // console.log("NO SUCH USER");
-      showTempLoginMessage("Sorry, no such user.");
+      showTempLoginMessage("Sorry, user not found.");
       return;
     }
     if (res.data == "wrong password") {
-      showTempLoginMessage("Sorry, wrong password.");
+      showTempLoginMessage("Sorry, incorrect password.");
       return;
     }
     showTempLoginMessage("");
@@ -2504,6 +2553,9 @@ let mouseRestX, mouseRestY; // where mouse last moved to & presumably has stayed
 let cardMoved = false;
 let movingSelectedCard = false;
 
+let dropDarken = false;
+let dropIndex = 0;
+
 document.addEventListener("mousemove", function (e) {
   if (e.handled) {
     return;
@@ -2536,12 +2588,28 @@ document.addEventListener("mousemove", function (e) {
       highlightedCardDiv = e.target.closest(".small-card");
       // console.log("setting highlighted to ", highlightedCardDiv.card);
       highlightCardDiv(highlightedCardDiv);
-      document.querySelector("#shadowbox").style.backgroundColor = "#0008";
+      dropDarken = false;
+      dropIndex++;
+      // console.log("darken index now: ", dropIndex);
+      setTimeout(
+        (index) => {
+          // console.log("darken when time ", index);
+          if (!dropDarken && index == dropIndex) {
+            document.querySelector("#shadowbox").style.backgroundColor =
+              "#0009";
+          }
+        },
+        1000,
+        dropIndex,
+      );
     }
   }
   if (!e.target.closest(".small-card")) {
     highlightedCardDiv = null;
-    document.querySelector("#shadowbox").style.backgroundColor = "#0000";
+    if (!e.target.closest(".saved-cards")) {
+      dropDarken = true;
+      document.querySelector("#shadowbox").style.backgroundColor = "#0000";
+    }
   }
   if (selectedCard && e.target.closest(".small-card") == selectedCardDiv) {
     // console.log("on selected small card");

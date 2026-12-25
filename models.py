@@ -37,6 +37,15 @@ class User(db.Model):
                 return user
         return False
 
+    @classmethod
+    def register_user(cls, username, password):
+        hashed_pwd = bcrypt.generate_password_hash(password).decode('UTF-8')
+        user = User(
+            username=username,
+            password=hashed_pwd,
+        )
+        return user
+
 
 class WalletCard(db.Model):
     """ An individual credit card """
@@ -101,7 +110,7 @@ class WalletCard(db.Model):
         db.String(50),
         nullable=False,
     )
-    
+
     logo_color = db.Column(
         db.String(50),
         nullable=False,
@@ -153,5 +162,3 @@ def connect_db(app):
     db.app = app
     db.init_app(app)
     app.app_context().push()
-
-
