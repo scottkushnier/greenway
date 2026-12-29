@@ -128,23 +128,36 @@ let changeColorObject; // changing card or logo color?
 // ];
 
 const paletteTable = [
-  [0, -0.25, 0],
-  [15, 0, 0],
-  [0, 0, 0.07],
-  [0, 0.25, 0],
-  [-15, 0, 0],
-  [0, 0, -0.07],
+  [0, -0.12, 0],
+  [-3, 0, 0],
+  [0, 0, 0.025],
+  [0, 0.12, 0],
+  [3, 0, 0],
+  [0, 0, -0.025],
+
+  [0, -0.48, 0],
+  [-12, 0, 0],
+  [0, 0, 0.1],
+  [0, 0.48, 0],
+  [12, 0, 0],
+  [0, 0, -0.1],
 
   /* fixed, below here */
   [0, 1, 0.15],
-  [0, 1, 0.7],
-  [30, 1, 0.7],
-  [60, 1, 0.7],
-  [120, 1, 0.7],
-  [200, 1, 0.7],
-  [0, 0, 0.7],
-  [0, 0, 0.15],
+  [0, 1, 0.75],
+  [30, 1, 0.75],
+  [60, 1, 0.75],
+  [120, 1, 0.75],
+  [180, 1, 0.75],
+  [200, 1, 0.75],
+  [280, 1, 0.75],
+  [0, 0, 0.8],
+  [0, 0, 0.6],
+  [0, 0, 0.4],
+  [0, 0, 0.2],
+  [280, 1, 0.15],
   [220, 1, 0.15],
+  [180, 1, 0.15],
   [120, 1, 0.15],
   [60, 1, 0.15],
   [30, 1, 0.15],
@@ -153,7 +166,7 @@ const paletteTable = [
 // change palette colors depending on current color of object being changed
 // middle is current color, 6 around are dependent, others are fixed colors
 function modPaletteSpotColor(div, i, [hue, sat, lum]) {
-  if (i <= 6) {
+  if (i <= 12) {
     const newHue = hue + paletteTable[i - 1][0];
     const newSat = sat + paletteTable[i - 1][1];
     const newLum = lum + paletteTable[i - 1][2];
@@ -188,7 +201,7 @@ function setUpPaletteColors(baseColor, centerColor) {
   }
   base = computeHSLFromRGBString(baseColor);
   const allDivs = palette.querySelectorAll("div");
-  for (let i = 1; i < 19; i++) {
+  for (let i = 1; i <= 30; i++) {
     modPaletteSpotColor(allDivs[i], i, base);
   }
 }
@@ -239,26 +252,26 @@ function changeLogoColor(color) {
 }
 
 function makeColorPalette() {
+  let index = 0;
+  let step;
+  let offset;
   colorPalette = document.querySelector(".color-palette");
   colorPalette.innerHTML += `<div class="color-palette-spot" style="top: 195px; left: 344px; background-color: ${cardColor}"></div>`;
-  for (let dist = 1; dist <= 2; dist++) {
-    let step = (3.14159 * 2) / dist / 6;
-    let offset = 0;
-    if (dist == 1) {
-      offset = -step / 2;
+  for (let dist = 1; dist <= 3; dist++) {
+    if (dist <= 2) {
+      step = (3.14159 * 2) / 6;
+    } else {
+      step = (3.14159 * 2) / 18;
     }
-    if (dist == 2) {
-      offset = -step / 2;
-    } else if (dist == 3) {
-      offset = -step;
-    }
+    offset = -step / 2;
     for (let angle = 0; angle < 3.14 * 2; angle += step) {
-      let x = Math.round(344.0 + Math.cos(angle + offset) * 18 * dist);
-      let y = Math.round(195.0 - Math.sin(angle + offset) * 18 * dist);
+      let x = Math.round(344.0 + Math.cos(angle + offset) * 14 * dist);
+      let y = Math.round(195.0 - Math.sin(angle + offset) * 14 * dist);
       // console.log("dist: ", dist, "angle: ", angle, "x,y", x, y);
-      colorPalette.innerHTML += `<div class="color-palette-spot" style="top: ${y}px; left: ${x}px; background-color: hsl(${
+      colorPalette.innerHTML += `<div class="color-palette-spot" data-index=${index} style="top: ${y}px; left: ${x}px; background-color: hsl(${
         angle * 60
       },100%,50%)"></div>`;
+      index++;
     }
   }
 
@@ -274,7 +287,7 @@ function makeColorPalette() {
     }
   }
 
-  function clickOnPaletteSpot(color) {
+  function clickOnPaletteSpot(color, index) {
     console.log("color: ", color);
     if (changeColorObject == "card") {
       changeCardColor(color);
@@ -288,7 +301,7 @@ function makeColorPalette() {
     if (selectedCard) {
       updateCard(selectedCard);
     }
-    setUpPaletteColors(color, null); // leave center color alone, so can go back to original if desired
+    setUpPaletteColors(color, index, null); // leave center color alone, so can go back to original if desired
   }
 
   function leavePalette() {
@@ -309,7 +322,7 @@ function makeColorPalette() {
       // console.log("click!");
       e.stopPropagation();
       const color = e.target.style.backgroundColor;
-      clickOnPaletteSpot(color);
+      clickOnPaletteSpot(color, +e.target.dataset.index);
     });
     div.addEventListener("mouseleave", leavePalette);
   }
@@ -2599,7 +2612,7 @@ document.addEventListener("mousemove", function (e) {
               "#0009";
           }
         },
-        1000,
+        2000,
         dropIndex,
       );
     }
